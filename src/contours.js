@@ -5,6 +5,7 @@ import area from "./area.js";
 import constant from "./constant.js";
 import contains from "./contains.js";
 import noop from "./noop.js";
+import simplifyRing from "./simplify.js";
 
 var cases = [
   [],
@@ -29,6 +30,7 @@ export default function() {
   var dx = 1,
       dy = 1,
       threshold = thresholdSturges,
+      simplify = false,
       smooth = smoothLinear;
 
   function contours(values) {
@@ -74,7 +76,7 @@ export default function() {
     return {
       type: "MultiPolygon",
       value: value,
-      coordinates: polygons
+      coordinates: simplify ? polygons.map(polygon => polygon.map(simplifyRing)) : polygons
     };
   }
 
@@ -196,6 +198,10 @@ export default function() {
 
   contours.smooth = function(_) {
     return arguments.length ? (smooth = _ ? smoothLinear : noop, contours) : smooth === smoothLinear;
+  };
+
+  contours.simplify = function(_) {
+    return arguments.length ? (simplify = !!_, contours) : simplify;
   };
 
   return contours;
