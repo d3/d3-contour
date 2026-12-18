@@ -116,3 +116,12 @@ it("contourDensity.contours(data) preserves the specified threshold exactly", as
     assert.strictEqual(contour(value).value, value);
   }
 });
+
+it("contourDensity keeps unsorted thresholds paired with their geometry", () => {
+  const data = [[50, 50]];
+  const density = contourDensity().size([100, 100]).cellSize(2).bandwidth(5);
+  const contour = density.contours(data);
+  const thresholds = [0.01, 0.001];
+  assert.deepStrictEqual(density.thresholds(thresholds)(data), [contour(0.001), contour(0.01)]);
+  assert.deepStrictEqual(thresholds, [0.01, 0.001]);
+});
