@@ -299,3 +299,20 @@ it("contours(values) uses the expected nice thresholds", () => {
   assert.deepStrictEqual(contours().size([2, 1]).thresholds(10)([-41, 245]).map((c) => c.value), [-50, 0, 50, 100, 150, 200]);
   assert.deepStrictEqual(contours().size([2, 1]).thresholds(9)([-22, 242]).map((c) => c.value), [-50, 0, 50, 100, 150, 200]);
 });
+
+it("a small peak remains an exterior after smoothing", () => {
+  const values = Array(9).fill(1 - 2 ** 28);
+  values[4] = 1;
+  const {coordinates} = contours().size([3, 3]).contour(values, 0);
+  assert.deepStrictEqual(coordinates.map(p => p.length), [1]);
+});
+
+it("a small depression remains a hole after translation", () => {
+  const c = contours().size([9, 9]);
+  for (const x of [1, 7]) {
+    const values = Array(81).fill(1e11);
+    values[5 * 9 + x] = -1;
+    const {coordinates} = c.contour(values, 0);
+    assert.deepStrictEqual(coordinates.map(p => p.length), [2]);
+  }
+});
